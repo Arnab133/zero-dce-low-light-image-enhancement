@@ -1,25 +1,1218 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nightroom — Low-light image workspace</title>
-<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
-<style>
-:root{color-scheme:light;--paper:#e9e9e2;--surface:#f5f5ef;--ink:#172522;--muted:#60716a;--line:#cbd1c8;--accent:#c9ef69;--deep:#18332e;--error:#883e2e;--shadow:0 12px 36px #17252214}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}.shell{max-width:1440px;margin:auto;padding:0 34px 40px}.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-weight:730;letter-spacing:-.03em}.brandmark{width:30px;height:30px;background:var(--deep);border-radius:9px;display:grid;place-items:center;color:var(--accent)}.brandmark svg{width:18px}.toplinks{display:flex;gap:24px;align-items:center;color:var(--muted);font-size:13px}.toplinks a{color:inherit;text-decoration:none}.model-pill{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#bd704d}.dot.ready{background:#4b8b5c}.dot.bad{background:#b84b37}.intro{padding:34px 0 24px;display:flex;align-items:end;justify-content:space-between;gap:30px}.intro h1{margin:0;font-size:clamp(28px,3.3vw,44px);letter-spacing:-.045em;line-height:1.08;font-weight:650}.intro p{max-width:570px;margin:9px 0 0;color:var(--muted);font-size:14px}.intro-meta{text-align:right;color:var(--muted);font-size:12px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}.canvas-panel,.control-panel{background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.canvas-panel{padding:14px}.canvas-head{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 3px 12px}.segmented{display:flex;background:#e6e8df;padding:3px;border-radius:8px;gap:2px}.segmented button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:6px 10px;border-radius:6px}.segmented button.active{background:var(--surface);color:var(--ink)}.canvas-tools{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.tool{border:0;background:none;color:inherit;padding:5px 2px}.stage{min-height:500px;height:calc(100vh - 280px);max-height:760px;position:relative;overflow:hidden;background:#d8dcd3;border-radius:10px;display:grid;place-items:center}.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#f4f5ec 0%,#e2e6dc 56%,#d5dbd2 100%)}.empty{position:relative;z-index:1;max-width:410px;text-align:center;padding:28px}.upload-icon{width:54px;height:54px;margin:0 auto 18px;display:grid;place-items:center;border:1px solid #b8c1b7;border-radius:15px;color:var(--deep);background:#f5f6f0aa}.upload-icon svg{width:23px}.empty h2{margin:0;font-size:21px;letter-spacing:-.03em;font-weight:620}.empty p{margin:8px auto 18px;color:var(--muted);font-size:13px;max-width:320px}.upload,.primary{border:0;border-radius:8px;padding:11px 16px;background:var(--deep);color:#f6f8ef;font-weight:600;font-size:13px}.upload:hover,.primary:not(:disabled):hover{background:#23463e}.smallnote{font-size:11px;color:var(--muted);margin-top:12px}.view{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}.compare{position:absolute;inset:0;display:none}.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.compare .enhanced-clip{overflow:hidden;width:50%;border-right:2px solid var(--accent)}.compare-tag{position:absolute;top:12px;padding:5px 9px;background:#172522c9;color:white;border-radius:5px;font-size:11px}.left-tag{left:12px}.right-tag{right:12px}.canvas-foot{display:flex;justify-content:space-between;padding:11px 2px 0;font-size:11px;color:var(--muted)}.control-panel{padding:20px;display:flex;flex-direction:column}.control-panel h2{font-size:17px;letter-spacing:-.025em;margin:0 0 3px}.panel-sub{color:var(--muted);font-size:12px;margin-bottom:18px}.field{padding:15px 0;border-top:1px solid var(--line)}.fieldhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}.fielddesc{margin-top:4px;color:var(--muted);font-size:11px}.select{margin-top:10px;width:100%;padding:10px 11px;background:#f8f8f2;border:1px solid var(--line);border-radius:7px;color:var(--ink)}input[type=range]{width:100%;accent-color:var(--deep);margin:14px 0 0}.range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.statusbox{margin-top:auto;border:1px solid var(--line);background:#eef0e8;border-radius:9px;padding:12px;color:var(--muted);font-size:11px}.statusbox strong{display:block;font-size:12px;color:var(--ink);margin-bottom:3px}.statusbox.error{border-color:#dbc8b9;background:#f3e9df;color:#673e2e}.actions{display:flex;gap:8px;margin-top:12px}.primary{flex:1}.primary:disabled,.secondary:disabled{background:#b9c1b7;color:#66736a;cursor:not-allowed}.secondary{border:0;border-radius:8px;padding:11px 12px;font-size:12px;font-weight:650;background:#e6e8df;color:var(--ink)}.secondary:disabled{background:#e6e8df;color:#68746d}.footerline{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding:18px 2px}.drop-active .stage{outline:3px solid var(--deep);outline-offset:2px}@media(max-width:980px){.workspace{grid-template-columns:1fr}.control-panel{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.control-panel h2,.panel-sub,.statusbox,.actions{grid-column:1/-1}.statusbox{margin-top:14px}.stage{min-height:420px;height:58vh}}@media(max-width:620px){.shell{padding:0 14px 24px}.topbar{height:60px}.toplinks>a{display:none}.intro{align-items:start;flex-direction:column;padding:26px 0 18px}.intro-meta{text-align:left}.canvas-panel{padding:9px}.stage{min-height:350px;height:53vh}.control-panel{display:block;padding:16px}.footerline{gap:14px;flex-wrap:wrap}}
-</style>
-</head><body><div class="shell" id="shell"><header class="topbar"><div class="brand"><span class="brandmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17.5 9 12l3.2 3.2L16 10l4 7.5"/><circle cx="8" cy="7.5" r="1.5"/></svg></span>Nightroom <span style="font-weight:450;color:var(--muted)">/ Image lab</span></div><nav class="toplinks"><a href="#workspace">Workspace</a><a href="#about">About the model</a><span class="model-pill"><i class="dot" id="modelDot"></i><span id="modelPill">Loading model…</span></span></nav></header>
-<main id="workspace"><section class="intro"><div><h1>Bring the detail<br>back into view.</h1><p>A focused workspace for low-light enhancement. Add a photo, tune the result, and save a brighter version.</p></div><div class="intro-meta">ZERO-DCE · BROWSER INFERENCE<br>Images stay on this device</div></section><div class="workspace"><section class="canvas-panel"><div class="canvas-head"><div class="segmented"><button id="originalTab" class="active" type="button">Original</button><button id="compareTab" type="button" disabled>Compare</button></div><div class="canvas-tools"><span id="dimensions">No image loaded</span><button class="tool" id="reset" type="button">Reset</button></div></div><div class="stage" id="stage"><div class="empty" id="empty"><div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></div><h2>Start with a low-light photo</h2><p>Drop an image here, or choose a file from your device. Your original stays untouched.</p><button class="upload" id="choose">Choose image</button><div class="smallnote">JPG, PNG or WebP · up to 20 MB</div></div><img class="view" id="sourceView" alt="Original low-light photo"><div class="compare" id="compareView"><img id="compareSource" alt="Original photo"><div class="enhanced-clip" id="enhancedClip"><img id="compareEnhanced" alt="Zero-DCE enhanced photo"></div><span class="compare-tag left-tag">Original</span><span class="compare-tag right-tag">Enhanced</span></div><input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden></div><div class="canvas-foot"><span id="filelabel">Waiting for an image</span><span id="timing">Zero-DCE · In-browser processing</span></div></section><aside class="control-panel"><h2>Enhancement</h2><div class="panel-sub">Adjust intensity and compare the result.</div><div class="field"><div class="fieldhead"><label for="method">Method</label></div><select class="select" id="method" disabled><option>Zero-DCE</option></select><div class="fielddesc">Zero-reference curve estimation</div></div><div class="field"><div class="fieldhead"><label for="intensity">Intensity</label><output id="intensityValue">0.75</output></div><input id="intensity" type="range" min="0.1" max="1" step="0.05" value="0.75" disabled><div class="range-labels"><span>Subtle</span><span>Bright</span></div></div><div class="field"><div class="fieldhead">Output</div><div class="fielddesc">PNG · original dimensions</div></div><div class="statusbox" id="statusbox"><strong id="statusTitle">Loading enhancement model</strong><span id="statusText">Preparing the Zero-DCE browser model. This can take a moment.</span></div><div class="actions"><button class="primary" id="enhance" disabled>Enhance image</button><button class="secondary" id="download" disabled>Export PNG</button></div></aside></div></main><footer class="footerline" id="about"><span>Zero-DCE · Local image handling · No account required</span><span>ONNX Runtime Web · WASM</span></footer></div>
-<script>
-ort.env.wasm.numThreads=1;
-const $=s=>document.querySelector(s);let session=null,sourceURL=null,enhancedCanvas=null,originalCanvas=null,enhancedData=null;
-const fileInput=$('#file'),sourceView=$('#sourceView'),empty=$('#empty'),shell=$('#shell'),statusBox=$('#statusbox');
-function status(title,msg,state=''){ $('#statusTitle').textContent=title;$('#statusText').textContent=msg;statusBox.className='statusbox '+state }
-async function loadModel(){try{session=await ort.InferenceSession.create('./zero_dce_v2.onnx',{executionProviders:['wasm']});$('#modelPill').textContent='Model ready';$('#modelDot').className='dot ready';status('Model ready','Choose a photo to begin.');enableActions()}catch(e){$('#modelPill').textContent='Model unavailable';$('#modelDot').className='dot bad';status('Model could not load','Check that zero_dce_v2.onnx is beside index.html. If the model uses external weights, keep its .onnx.data file beside it too.','error');enableActions()}}
-function enableActions(){const ok=!!session&&!!originalCanvas;$('#enhance').disabled=!ok;$('#intensity').disabled=!enhancedCanvas;$('#download').disabled=!enhancedCanvas;$('#compareTab').disabled=!enhancedCanvas}
-$('#choose').onclick=()=>fileInput.click();fileInput.onchange=()=>{const f=fileInput.files?.[0];if(!f)return;if(f.size>20*1024*1024){status('Image is too large','Choose an image smaller than 20 MB.','error');return}if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=URL.createObjectURL(f);const img=new Image();img.onload=()=>{originalCanvas=document.createElement('canvas');originalCanvas.width=img.naturalWidth;originalCanvas.height=img.naturalHeight;originalCanvas.getContext('2d').drawImage(img,0,0);sourceView.src=sourceURL;sourceView.style.display='block';empty.style.display='none';$('#compareView').style.display='none';$('#dimensions').textContent=img.naturalWidth+' × '+img.naturalHeight+' px';$('#filelabel').textContent=f.name;enhancedCanvas=null;enableActions();status(session?'Photo ready':'Photo ready · waiting for model','Select Enhance image when the model is ready.')};img.onerror=()=>status('Could not open this image','Try a JPG, PNG, or WebP file.','error');img.src=sourceURL};
-$('#enhance').onclick=async()=>{if(!session||!originalCanvas)return;$('#enhance').disabled=true;status('Enhancing photo','Running Zero-DCE in your browser…');await new Promise(r=>requestAnimationFrame(r));try{const start=performance.now(),w=originalCanvas.width,h=originalCanvas.height,max=384,scale=Math.min(1,max/Math.max(w,h)),nw=Math.max(32,Math.round(w*scale)),nh=Math.max(32,Math.round(h*scale));const small=document.createElement('canvas');small.width=nw;small.height=nh;const sc=small.getContext('2d',{willReadFrequently:true});sc.drawImage(originalCanvas,0,0,nw,nh);const rgba=sc.getImageData(0,0,nw,nh).data,area=nw*nh,input=new Float32Array(area*3);for(let i=0;i<area;i++){input[i]=rgba[i*4]/255;input[area+i]=rgba[i*4+1]/255;input[area*2+i]=rgba[i*4+2]/255}const feeds={};feeds[session.inputNames[0]]=new ort.Tensor('float32',input,[1,3,nh,nw]);const result=await session.run(feeds),out=result[session.outputNames[0]].data;const gain=document.createElement('canvas');gain.width=nw;gain.height=nh;const gc=gain.getContext('2d'),gi=gc.createImageData(nw,nh);for(let i=0;i<area;i++){for(let c=0;c<3;c++){const base=Math.max(input[c*area+i],1/255);gi.data[i*4+c]=Math.min(255,Math.round(Math.min(8,Math.max(0,out[c*area+i]/base))/8*255))}gi.data[i*4+3]=255}gc.putImageData(gi,0,0);const full=document.createElement('canvas');full.width=w;full.height=h;const fc=full.getContext('2d',{willReadFrequently:true});fc.imageSmoothingEnabled=true;fc.imageSmoothingQuality='high';fc.drawImage(gain,0,0,w,h);const gainPixels=fc.getImageData(0,0,w,h).data,src=originalCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h),outImg=fc.createImageData(w,h);for(let i=0;i<src.data.length;i+=4){for(let c=0;c<3;c++)outImg.data[i+c]=Math.min(255,Math.round(src.data[i+c]*gainPixels[i+c]/255*8));outImg.data[i+3]=255}enhancedCanvas=document.createElement('canvas');enhancedCanvas.width=w;enhancedCanvas.height=h;enhancedCanvas.getContext('2d').putImageData(outImg,0,0);enhancedData=outImg;$('#compareSource').src=originalCanvas.toDataURL('image/png');$('#compareEnhanced').src=enhancedCanvas.toDataURL('image/png');$('#intensity').disabled=false;$('#intensity').value='0.75';renderIntensity();enableActions();$('#timing').textContent='Enhanced in '+Math.round(performance.now()-start)+' ms · local processing';showCompare();status('Enhancement complete','Adjust intensity or export the PNG.')}catch(e){status('Enhancement failed',e.message||'The model could not process this image.','error')}finally{enableActions()}};
-function renderIntensity(){if(!enhancedCanvas||!originalCanvas)return;const a=Number($('#intensity').value),src=originalCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,originalCanvas.width,originalCanvas.height),dst=enhancedCanvas.getContext('2d'),mix=dst.createImageData(src.width,src.height);for(let i=0;i<src.data.length;i+=4){for(let c=0;c<3;c++)mix.data[i+c]=Math.round(src.data[i+c]*(1-a)+enhancedData.data[i+c]*a);mix.data[i+3]=255}dst.putImageData(mix,0,0);$('#compareEnhanced').src=enhancedCanvas.toDataURL('image/png');$('#intensityValue').value=a.toFixed(2);$('#intensityValue').textContent=a.toFixed(2)}function showCompare(){$('#sourceView').style.display='none';$('#compareView').style.display='block';$('#originalTab').classList.remove('active');$('#compareTab').classList.add('active')}$('#compareTab').onclick=()=>{if(enhancedCanvas)showCompare()};$('#originalTab').onclick=()=>{if(originalCanvas){$('#compareView').style.display='none';sourceView.style.display='block';$('#originalTab').classList.add('active');$('#compareTab').classList.remove('active')}};$('#intensity').oninput=renderIntensity;$('#download').onclick=()=>{if(!enhancedCanvas)return;const a=document.createElement('a');a.download='nightroom-enhanced.png';a.href=enhancedCanvas.toDataURL('image/png');a.click()};$('#reset').onclick=()=>{fileInput.value='';originalCanvas=null;enhancedCanvas=null;enhancedData=null;sourceView.removeAttribute('src');sourceView.style.display='none';$('#compareView').style.display='none';empty.style.display='block';$('#dimensions').textContent='No image loaded';$('#filelabel').textContent='Waiting for an image';$('#timing').textContent='Zero-DCE · In-browser processing';enableActions();status(session?'Model ready':'Model unavailable',session?'Choose a photo to begin.':'The model could not be loaded. Check its files.')};const stage=$('#stage');['dragenter','dragover'].forEach(e=>stage.addEventListener(e,x=>{x.preventDefault();shell.classList.add('drop-active')}));['dragleave','drop'].forEach(e=>stage.addEventListener(e,x=>{x.preventDefault();shell.classList.remove('drop-active')}));stage.addEventListener('drop',e=>{const f=e.dataTransfer.files?.[0];if(f){const dt=new DataTransfer();dt.items.add(f);fileInput.files=dt.files;fileInput.dispatchEvent(new Event('change'))}});loadModel();
-</script></body></html>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9e9e2">
+  <title>Nightroom — Low-light image workspace</title>
 
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
 
+  <style>
+    /* 1. Theme */
+    :root {
+      color-scheme: light;
+      --paper: #e9e9e2;
+      --surface: #f5f5ef;
+      --ink: #172522;
+      --muted: #60716a;
+      --line: #cbd1c8;
+      --accent: #c9ef69;
+      --deep: #18332e;
+      --error: #883e2e;
+      --shadow: 0 12px 36px #17252214;
+    }
 
+    /* 2. Base */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system,
+        "Segoe UI", sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #3788ff;
+      outline-offset: 2px;
+    }
+
+    /* 3. Page layout */
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 34px 40px;
+    }
+
+    .topbar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 730;
+      letter-spacing: -0.03em;
+    }
+
+    .brandmark {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--deep);
+      color: var(--accent);
+    }
+
+    .brandmark svg {
+      width: 18px;
+    }
+
+    .toplinks {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toplinks a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .model-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #bd704d;
+    }
+
+    .dot.ready {
+      background: #4b8b5c;
+    }
+
+    .dot.bad {
+      background: #b84b37;
+    }
+
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 30px;
+      padding: 34px 0 24px;
+    }
+
+    .intro h1 {
+      margin: 0;
+      font-size: clamp(28px, 3.3vw, 44px);
+      font-weight: 650;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+    }
+
+    .intro p {
+      max-width: 570px;
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .intro-meta {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 18px;
+    }
+
+    .canvas-panel,
+    .control-panel {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .canvas-panel {
+      padding: 14px;
+    }
+
+    /* 4. Image view controls */
+    .canvas-head {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3px 12px;
+    }
+
+    .segmented {
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 8px;
+      background: #e6e8df;
+    }
+
+    .segmented button {
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .segmented button:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+
+    .canvas-tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tool {
+      padding: 5px 2px;
+      border: 0;
+      background: none;
+      color: inherit;
+    }
+
+    /* 5. Image stage */
+    .stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: calc(100vh - 280px);
+      min-height: 500px;
+      max-height: 760px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #d8dcd3;
+    }
+
+    .stage::before {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse at 50% 55%,
+        #f4f5ec 0%,
+        #e2e6dc 56%,
+        #d5dbd2 100%
+      );
+      content: "";
+    }
+
+    .empty {
+      position: relative;
+      z-index: 1;
+      max-width: 410px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .upload-icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border: 1px solid #b8c1b7;
+      border-radius: 15px;
+      background: #f5f6f0aa;
+      color: var(--deep);
+    }
+
+    .upload-icon svg {
+      width: 23px;
+    }
+
+    .empty h2 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 620;
+      letter-spacing: -0.03em;
+    }
+
+    .empty p {
+      max-width: 320px;
+      margin: 8px auto 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .upload,
+    .primary {
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--deep);
+      color: #f6f8ef;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .upload:hover,
+    .primary:not(:disabled):hover {
+      background: #23463e;
+    }
+
+    .smallnote {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .compare {
+      position: absolute;
+      inset: 0;
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 14px;
+    }
+    .compare-panel {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #d8dcd3;
+    }
+    .compare-panel img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .compare-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 1;
+      padding: 5px 9px;
+      border: 0;
+      border-radius: 5px;
+      background: #172522d9;
+      color: #fff;
+      font-size: 11px;
+    }
+
+    .compare-tag:hover {
+      background: var(--deep);
+    }
+
+    .canvas-foot {
+      display: flex;
+      justify-content: space-between;
+      padding: 11px 2px 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    /* 6. Enhancement panel */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .control-panel h2 {
+      margin: 0 0 3px;
+      font-size: 17px;
+      letter-spacing: -0.025em;
+    }
+
+    .panel-sub {
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .field {
+      padding: 15px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .fieldhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .fielddesc {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .select {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #f8f8f2;
+      color: var(--ink);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 14px 0 0;
+      accent-color: var(--deep);
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .statusbox {
+      margin-top: auto;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #eef0e8;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .statusbox strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .statusbox.error {
+      border-color: #dbc8b9;
+      background: #f3e9df;
+      color: #673e2e;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .primary {
+      flex: 1;
+    }
+
+    .primary:disabled,
+    .secondary:disabled {
+      cursor: not-allowed;
+      background: #b9c1b7;
+      color: #66736a;
+    }
+
+    .secondary {
+      padding: 11px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #e6e8df;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .secondary:disabled {
+      background: #e6e8df;
+      color: #68746d;
+    }
+
+    .footerline {
+      display: flex;
+      justify-content: space-between;
+      padding: 18px 2px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .drop-active .stage {
+      outline: 3px solid var(--deep);
+      outline-offset: 2px;
+    }
+
+    /* 7. Responsive layout */
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .control-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 24px;
+      }
+
+      .control-panel h2,
+      .panel-sub,
+      .statusbox,
+      .actions {
+        grid-column: 1 / -1;
+      }
+
+      .statusbox {
+        margin-top: 14px;
+      }
+
+      .stage {
+        height: 58vh;
+        min-height: 420px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .shell {
+        padding: 0 14px 24px;
+      }
+
+      .topbar {
+        height: 60px;
+      }
+
+      .toplinks > a {
+        display: none;
+      }
+
+      .intro {
+        align-items: start;
+        flex-direction: column;
+        padding: 26px 0 18px;
+      }
+
+      .intro-meta {
+        text-align: left;
+      }
+
+      .canvas-panel {
+        padding: 9px;
+      }
+
+      .stage {
+        height: 53vh;
+        min-height: 350px;
+      }
+
+      .control-panel {
+        display: block;
+        padding: 16px;
+      }
+
+      .footerline {
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell" id="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brandmark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 17.5 9 12l3.2 3.2L16 10l4 7.5"></path>
+            <circle cx="8" cy="7.5" r="1.5"></circle>
+          </svg>
+        </span>
+        Nightroom
+        <span style="font-weight: 450; color: var(--muted)">/ Image lab</span>
+      </div>
+
+      <nav class="toplinks" aria-label="Main navigation">
+        <a href="#workspace">Workspace</a>
+        <a href="#about">About the model</a>
+        <span class="model-pill">
+          <i class="dot" id="modelDot" aria-hidden="true"></i>
+          <span id="modelPill">Loading model…</span>
+        </span>
+      </nav>
+    </header>
+
+    <main id="workspace">
+      <section class="intro">
+        <div>
+          <h1>Bring the detail<br>back into view.</h1>
+          <p>
+            A focused workspace for low-light enhancement. Add a photo, tune
+            the result, and save a brighter version.
+          </p>
+        </div>
+        <div class="intro-meta">
+          ZERO-DCE · BROWSER INFERENCE<br>
+          Images stay on this device
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="canvas-panel" aria-label="Image workspace">
+          <div class="canvas-head">
+            <div class="segmented" role="group" aria-label="Image view">
+              <button id="originalTab" class="active" type="button">Original</button>
+              <button id="enhancedTab" type="button" disabled>Enhanced</button>
+              <button id="compareTab" type="button" disabled>Compare</button>
+            </div>
+
+            <div class="canvas-tools">
+              <span id="dimensions">No image loaded</span>
+              <button class="tool" id="reset" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="stage" id="stage">
+            <div class="empty" id="empty">
+              <div class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"></path>
+                  <path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"></path>
+                </svg>
+              </div>
+              <h2>Start with a low-light photo</h2>
+              <p>
+                Drop an image here, or choose a file from your device.
+                Your original stays untouched.
+              </p>
+              <button class="upload" id="choose" type="button">Choose image</button>
+              <div class="smallnote">JPG, PNG or WebP · up to 20 MB</div>
+            </div>
+
+            <img class="view" id="sourceView" alt="Original low-light photo">
+            <img class="view" id="enhancedView" alt="Enhanced low-light photo">
+            <div class="compare" id="compareView">
+              <section class="compare-panel">
+                <button
+                  class="compare-tag"
+                  id="showOriginalFromCompare"
+                  type="button"
+                  aria-label="Show the original photo full frame"
+                >
+                  Original
+                </button>
+                <img id="compareSource" alt="Original photo">
+              </section>
+
+              <section class="compare-panel">
+                <button
+                  class="compare-tag"
+                  id="showEnhancedFromCompare"
+                  type="button"
+                  aria-label="Show the enhanced photo full frame"
+                >
+                  Enhanced
+                </button>
+                <img id="compareEnhanced" alt="Enhanced photo">
+              </section>
+            </div>
+            <input
+              id="file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+            >
+          </div>
+
+          <div class="canvas-foot">
+            <span id="filelabel">Waiting for an image</span>
+            <span id="timing">Zero-DCE · In-browser processing</span>
+          </div>
+        </section>
+
+        <aside class="control-panel">
+          <h2>Enhancement</h2>
+          <div class="panel-sub">Adjust intensity and compare the result.</div>
+
+          <div class="field">
+            <div class="fieldhead">
+              <label for="method">Method</label>
+            </div>
+            <select class="select" id="method" disabled>
+              <option>Zero-DCE</option>
+            </select>
+            <div class="fielddesc">Zero-reference curve estimation</div>
+          </div>
+
+          <div class="field">
+            <div class="fieldhead">
+              <label for="intensity">Intensity</label>
+              <output id="intensityValue">0.75</output>
+            </div>
+            <input
+              id="intensity"
+              type="range"
+              min="0.1"
+              max="1"
+              step="0.05"
+              value="0.75"
+              disabled
+            >
+            <div class="range-labels">
+              <span>Subtle</span>
+              <span>Bright</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="fieldhead">Output</div>
+            <div class="fielddesc">PNG · original dimensions</div>
+          </div>
+
+          <div class="statusbox" id="statusbox" role="status" aria-live="polite">
+            <strong id="statusTitle">Loading enhancement model</strong>
+            <span id="statusText">
+              Preparing the Zero-DCE browser model. This can take a moment.
+            </span>
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="enhance" type="button" disabled>
+              Enhance image
+            </button>
+            <button class="secondary" id="download" type="button" disabled>
+              Export PNG
+            </button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footerline" id="about">
+      <span>Zero-DCE · Local image handling · No account required</span>
+      <span>ONNX Runtime Web · WASM</span>
+    </footer>
+  </div>
+
+  <script>
+    /* 1. Configuration */
+    const CONFIG = {
+      modelPath: "./zero_dce_v2.onnx",
+      maxImageBytes: 20 * 1024 * 1024,
+      maxInferenceSide: 384,
+      defaultIntensity: 0.75,
+      outputFilename: "nightroom-enhanced.png"
+    };
+
+    /* 2. App state */
+    const state = {
+      session: null,
+      sourceUrl: null,
+      originalCanvas: null,
+      enhancedCanvas: null,
+      enhancedPixels: null,
+      view: "original"
+    };
+
+    /* 3. DOM references */
+    const $ = (selector) => document.querySelector(selector);
+
+    const elements = {
+      shell: $("#shell"),
+      stage: $("#stage"),
+      file: $("#file"),
+      choose: $("#choose"),
+      empty: $("#empty"),
+      sourceView: $("#sourceView"),
+      enhancedView: $("#enhancedView"),
+      compareView: $("#compareView"),
+      compareSource: $("#compareSource"),
+      compareEnhanced: $("#compareEnhanced"),
+      originalTab: $("#originalTab"),
+      enhancedTab: $("#enhancedTab"),
+      compareTab: $("#compareTab"),
+      reset: $("#reset"),
+      enhance: $("#enhance"),
+      download: $("#download"),
+      intensity: $("#intensity"),
+      intensityValue: $("#intensityValue"),
+      dimensions: $("#dimensions"),
+      filelabel: $("#filelabel"),
+      timing: $("#timing"),
+      modelDot: $("#modelDot"),
+      modelPill: $("#modelPill"),
+      statusbox: $("#statusbox"),
+      statusTitle: $("#statusTitle"),
+      statusText: $("#statusText"),
+      showOriginalFromCompare: $("#showOriginalFromCompare"),
+      showEnhancedFromCompare: $("#showEnhancedFromCompare")
+    };
+
+    /* 4. Status and button state */
+    function setStatus(title, message, type = "") {
+      elements.statusTitle.textContent = title;
+      elements.statusText.textContent = message;
+      elements.statusbox.className = `statusbox ${type}`;
+    }
+
+    function updateControls() {
+      const hasImage = Boolean(state.originalCanvas);
+      const hasResult = Boolean(state.enhancedCanvas);
+
+      elements.enhance.disabled = !state.session || !hasImage;
+      elements.intensity.disabled = !hasResult;
+      elements.download.disabled = !hasResult;
+
+      elements.enhancedTab.disabled = !hasResult;
+      elements.compareTab.disabled = !hasResult;
+    }
+
+    /* 5. Image view switching */
+    function setView(view) {
+      if (view === "enhanced" && !state.enhancedCanvas) return;
+      if (view === "compare" && !state.enhancedCanvas) return;
+      if (view === "original" && !state.originalCanvas) return;
+
+      state.view = view;
+
+      elements.sourceView.style.display = view === "original" ? "block" : "none";
+      elements.enhancedView.style.display = view === "enhanced" ? "block" : "none";
+      elements.compareView.style.display = view === "compare" ? "grid" : "none";
+
+      elements.originalTab.classList.toggle("active", view === "original");
+      elements.enhancedTab.classList.toggle("active", view === "enhanced");
+      elements.compareTab.classList.toggle("active", view === "compare");
+    }
+
+    function showCompare() {
+      setView("compare");
+    }
+
+    function showOriginalFullFrame() {
+      setView("original");
+    }
+
+    function showEnhancedFullFrame() {
+      setView("enhanced");
+    }
+
+    /* 6. Model loading */
+    async function loadModel() {
+      try {
+        state.session = await ort.InferenceSession.create(CONFIG.modelPath, {
+          executionProviders: ["wasm"]
+        });
+
+        elements.modelPill.textContent = "Model ready";
+        elements.modelDot.className = "dot ready";
+        setStatus("Model ready", "Choose a photo to begin.");
+      } catch (error) {
+        elements.modelPill.textContent = "Model unavailable";
+        elements.modelDot.className = "dot bad";
+        setStatus(
+          "Model could not load",
+          "Check that zero_dce_v2.onnx is beside index.html. If the model uses external weights, keep its .onnx.data file beside it too.",
+          "error"
+        );
+      }
+
+      updateControls();
+    }
+
+    /* 7. Image upload */
+    function loadImageFile(file) {
+      if (!file) return;
+
+      if (file.size > CONFIG.maxImageBytes) {
+        setStatus("Image is too large", "Choose an image smaller than 20 MB.", "error");
+        return;
+      }
+
+      if (state.sourceUrl) {
+        URL.revokeObjectURL(state.sourceUrl);
+      }
+
+      state.sourceUrl = URL.createObjectURL(file);
+
+      const image = new Image();
+
+      image.onload = () => {
+        state.originalCanvas = document.createElement("canvas");
+        state.originalCanvas.width = image.naturalWidth;
+        state.originalCanvas.height = image.naturalHeight;
+
+        const context = state.originalCanvas.getContext("2d");
+        context.drawImage(image, 0, 0);
+
+        state.enhancedCanvas = null;
+        state.enhancedPixels = null;
+
+        elements.sourceView.src = state.sourceUrl;
+        elements.empty.style.display = "none";
+        elements.dimensions.textContent =
+          `${image.naturalWidth} × ${image.naturalHeight} px`;
+        elements.filelabel.textContent = file.name;
+        elements.timing.textContent = "Zero-DCE · In-browser processing";
+
+        updateControls();
+        setView("original");
+
+        setStatus(
+          state.session ? "Photo ready" : "Photo ready · waiting for model",
+          "Select Enhance image when the model is ready."
+        );
+      };
+
+      image.onerror = () => {
+        setStatus("Could not open this image", "Try a JPG, PNG, or WebP file.", "error");
+      };
+
+      image.src = state.sourceUrl;
+    }
+
+    /* 8. Zero-DCE inference */
+    async function enhanceImage() {
+      if (!state.session || !state.originalCanvas) return;
+
+      elements.enhance.disabled = true;
+      setStatus("Enhancing photo", "Running Zero-DCE in your browser…");
+
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+
+      try {
+        const startTime = performance.now();
+        const width = state.originalCanvas.width;
+        const height = state.originalCanvas.height;
+
+        const scale = Math.min(
+          1,
+          CONFIG.maxInferenceSide / Math.max(width, height)
+        );
+
+        const smallWidth = Math.max(32, Math.round(width * scale));
+        const smallHeight = Math.max(32, Math.round(height * scale));
+
+        const smallCanvas = document.createElement("canvas");
+        smallCanvas.width = smallWidth;
+        smallCanvas.height = smallHeight;
+
+        const smallContext = smallCanvas.getContext("2d", {
+          willReadFrequently: true
+        });
+
+        smallContext.drawImage(state.originalCanvas, 0, 0, smallWidth, smallHeight);
+
+        const rgba = smallContext.getImageData(
+          0,
+          0,
+          smallWidth,
+          smallHeight
+        ).data;
+
+        const area = smallWidth * smallHeight;
+        const input = new Float32Array(area * 3);
+
+        for (let index = 0; index < area; index += 1) {
+          input[index] = rgba[index * 4] / 255;
+          input[area + index] = rgba[index * 4 + 1] / 255;
+          input[area * 2 + index] = rgba[index * 4 + 2] / 255;
+        }
+
+        const feeds = {};
+        feeds[state.session.inputNames[0]] = new ort.Tensor(
+          "float32",
+          input,
+          [1, 3, smallHeight, smallWidth]
+        );
+
+        const result = await state.session.run(feeds);
+        const output = result[state.session.outputNames[0]].data;
+
+        const gainCanvas = document.createElement("canvas");
+        gainCanvas.width = smallWidth;
+        gainCanvas.height = smallHeight;
+
+        const gainContext = gainCanvas.getContext("2d");
+        const gainImage = gainContext.createImageData(smallWidth, smallHeight);
+
+        for (let index = 0; index < area; index += 1) {
+          for (let channel = 0; channel < 3; channel += 1) {
+            const base = Math.max(input[channel * area + index], 1 / 255);
+            const ratio = output[channel * area + index] / base;
+            const gain = Math.min(8, Math.max(0, ratio));
+
+            gainImage.data[index * 4 + channel] =
+              Math.min(255, Math.round((gain / 8) * 255));
+          }
+
+          gainImage.data[index * 4 + 3] = 255;
+        }
+
+        gainContext.putImageData(gainImage, 0, 0);
+
+        const fullGainCanvas = document.createElement("canvas");
+        fullGainCanvas.width = width;
+        fullGainCanvas.height = height;
+
+        const fullGainContext = fullGainCanvas.getContext("2d", {
+          willReadFrequently: true
+        });
+
+        fullGainContext.imageSmoothingEnabled = true;
+        fullGainContext.imageSmoothingQuality = "high";
+        fullGainContext.drawImage(gainCanvas, 0, 0, width, height);
+
+        const gainPixels = fullGainContext.getImageData(
+          0,
+          0,
+          width,
+          height
+        ).data;
+
+        const originalPixels = state.originalCanvas
+          .getContext("2d", { willReadFrequently: true })
+          .getImageData(0, 0, width, height);
+
+        const enhancedPixels = fullGainContext.createImageData(width, height);
+
+        for (let index = 0; index < originalPixels.data.length; index += 4) {
+          for (let channel = 0; channel < 3; channel += 1) {
+            enhancedPixels.data[index + channel] = Math.min(
+              255,
+              Math.round(
+                originalPixels.data[index + channel] *
+                  gainPixels[index + channel] /
+                  255 *
+                  8
+              )
+            );
+          }
+
+          enhancedPixels.data[index + 3] = 255;
+        }
+
+        state.enhancedCanvas = document.createElement("canvas");
+        state.enhancedCanvas.width = width;
+        state.enhancedCanvas.height = height;
+        state.enhancedCanvas
+          .getContext("2d")
+          .putImageData(enhancedPixels, 0, 0);
+
+        state.enhancedPixels = enhancedPixels;
+
+        elements.compareSource.src = state.originalCanvas.toDataURL("image/png");
+        elements.compareEnhanced.src = state.enhancedCanvas.toDataURL("image/png");
+        elements.enhancedView.src = state.enhancedCanvas.toDataURL("image/png");
+
+        elements.intensity.value = String(CONFIG.defaultIntensity);
+        renderIntensity();
+        updateControls();
+
+        const elapsedMs = Math.round(performance.now() - startTime);
+        elements.timing.textContent = `Enhanced in ${elapsedMs} ms · local processing`;
+
+        showCompare();
+        setStatus("Enhancement complete", "Adjust intensity or export the PNG.");
+      } catch (error) {
+        setStatus(
+          "Enhancement failed",
+          error.message || "The model could not process this image.",
+          "error"
+        );
+      } finally {
+        updateControls();
+      }
+    }
+
+    /* 9. Intensity adjustment */
+    function renderIntensity() {
+      if (!state.enhancedCanvas || !state.originalCanvas || !state.enhancedPixels) {
+        return;
+      }
+
+      const intensity = Number(elements.intensity.value);
+      const width = state.originalCanvas.width;
+      const height = state.originalCanvas.height;
+
+      const originalPixels = state.originalCanvas
+        .getContext("2d", { willReadFrequently: true })
+        .getImageData(0, 0, width, height);
+
+      const enhancedContext = state.enhancedCanvas.getContext("2d");
+      const mixedPixels = enhancedContext.createImageData(width, height);
+
+      for (let index = 0; index < originalPixels.data.length; index += 4) {
+        for (let channel = 0; channel < 3; channel += 1) {
+          mixedPixels.data[index + channel] = Math.round(
+            originalPixels.data[index + channel] * (1 - intensity) +
+              state.enhancedPixels.data[index + channel] * intensity
+          );
+        }
+
+        mixedPixels.data[index + 3] = 255;
+      }
+
+      enhancedContext.putImageData(mixedPixels, 0, 0);
+
+      const enhancedUrl = state.enhancedCanvas.toDataURL("image/png");
+      elements.compareEnhanced.src = enhancedUrl;
+      elements.enhancedView.src = enhancedUrl;
+
+      elements.intensityValue.value = intensity.toFixed(2);
+      elements.intensityValue.textContent = intensity.toFixed(2);
+    }
+
+    /* 10. Export and reset */
+    function exportImage() {
+      if (!state.enhancedCanvas) return;
+
+      const link = document.createElement("a");
+      link.download = CONFIG.outputFilename;
+      link.href = state.enhancedCanvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function resetWorkspace() {
+      elements.file.value = "";
+
+      if (state.sourceUrl) {
+        URL.revokeObjectURL(state.sourceUrl);
+      }
+
+      state.sourceUrl = null;
+      state.originalCanvas = null;
+      state.enhancedCanvas = null;
+      state.enhancedPixels = null;
+      state.view = "original";
+
+      elements.sourceView.removeAttribute("src");
+      elements.enhancedView.removeAttribute("src");
+      elements.compareSource.removeAttribute("src");
+      elements.compareEnhanced.removeAttribute("src");
+
+      elements.sourceView.style.display = "none";
+      elements.enhancedView.style.display = "none";
+      elements.compareView.style.display = "none";
+      elements.empty.style.display = "block";
+
+      elements.dimensions.textContent = "No image loaded";
+      elements.filelabel.textContent = "Waiting for an image";
+      elements.timing.textContent = "Zero-DCE · In-browser processing";
+      elements.intensity.value = String(CONFIG.defaultIntensity);
+      elements.intensityValue.value = CONFIG.defaultIntensity.toFixed(2);
+      elements.intensityValue.textContent = CONFIG.defaultIntensity.toFixed(2);
+
+      updateControls();
+      setStatus(
+        state.session ? "Model ready" : "Model unavailable",
+        state.session
+          ? "Choose a photo to begin."
+          : "The model could not be loaded. Check its files."
+      );
+    }
+
+    /* 11. Event handlers */
+    elements.choose.addEventListener("click", () => elements.file.click());
+
+    elements.file.addEventListener("change", (event) => {
+      loadImageFile(event.target.files?.[0]);
+    });
+
+    elements.originalTab.addEventListener("click", () => setView("original"));
+    elements.enhancedTab.addEventListener("click", () => setView("enhanced"));
+    elements.compareTab.addEventListener("click", showCompare);
+
+    elements.showOriginalFromCompare.addEventListener(
+      "click",
+      showOriginalFullFrame
+    );
+
+    elements.showEnhancedFromCompare.addEventListener(
+      "click",
+      showEnhancedFullFrame
+    );
+
+    elements.enhance.addEventListener("click", enhanceImage);
+    elements.intensity.addEventListener("input", renderIntensity);
+    elements.download.addEventListener("click", exportImage);
+    elements.reset.addEventListener("click", resetWorkspace);
+
+    ["dragenter", "dragover"].forEach((eventName) => {
+      elements.stage.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        elements.shell.classList.add("drop-active");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((eventName) => {
+      elements.stage.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        elements.shell.classList.remove("drop-active");
+      });
+    });
+
+    elements.stage.addEventListener("drop", (event) => {
+      const file = event.dataTransfer.files?.[0];
+      if (file) loadImageFile(file);
+    });
+
+    /* 12. Start */
+    updateControls();
+    loadModel();
+  </script>
+</body>
+</html>
