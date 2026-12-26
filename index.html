@@ -569,6 +569,81 @@
         gap: 14px;
       }
     }
+    .model-info {
+      margin: 28px 0 0;
+      padding: clamp(24px, 4vw, 42px);
+      border: 1px solid rgba(38, 55, 49, 0.18);
+      border-radius: 22px;
+      background: #f5f5ef;
+      color: #1d2926;
+    }
+
+    .model-info-header {
+      max-width: 720px;
+    }
+
+    .model-info-kicker {
+      margin: 0 0 10px;
+      color: #557267;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .model-info-header h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+    }
+
+    .model-info-header > p:last-child {
+      margin: 0;
+      color: #596761;
+      line-height: 1.7;
+    }
+
+    .model-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .model-info-card {
+      padding: 20px;
+      border: 1px solid rgba(38, 55, 49, 0.12);
+      border-radius: 16px;
+      background: #e9ede5;
+    }
+
+    .model-info-number {
+      color: #557267;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .model-info-card h3 {
+      margin: 14px 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .model-info-card p {
+      margin: 0;
+      color: #596761;
+      line-height: 1.6;
+    }
+
+    .model-info-note {
+      margin: 22px 0 0;
+      color: #596761;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .model-info-note strong {
+      color: #1d2926;
+    }
+
   </style>
 </head>
 
@@ -588,7 +663,7 @@
 
       <nav class="toplinks" aria-label="Main navigation">
         <a href="#workspace">Workspace</a>
-        <a href="#about">About the model</a>
+        <a href="#model-info">About the model</a>
         <span class="model-pill">
           <i class="dot" id="modelDot" aria-hidden="true"></i>
           <span id="modelPill">Loading model…</span>
@@ -596,7 +671,7 @@
       </nav>
     </header>
 
-    <main id="workspace">
+    <main>
       <section class="intro">
         <div>
           <h1>Bring the detail<br>back into view.</h1>
@@ -611,7 +686,7 @@
         </div>
       </section>
 
-      <div class="workspace">
+      <div class="workspace" id="workspace">
         <section class="canvas-panel" aria-label="Image workspace">
           <div class="canvas-head">
             <div class="segmented" role="group" aria-label="Image view">
@@ -740,6 +815,31 @@
           </div>
         </aside>
       </div>
+      <section class="model-info" id="model-info" aria-labelledby="modelInfoTitle">
+        <div class="model-info-header">
+          <p class="model-info-kicker">ABOUT THE MODEL</p>
+          <h2 id="modelInfoTitle">How Zero-DCE brightens low-light photos</h2>
+          <p>Zero-DCE estimates pixel-wise enhancement curves from a low-light image and applies them to improve illumination.</p>
+        </div>
+        <div class="model-info-grid">
+          <article class="model-info-card">
+            <span class="model-info-number">01</span>
+            <h3>Estimate the curves</h3>
+            <p>The network predicts adjustments for different areas and color channels in the image.</p>
+          </article>
+          <article class="model-info-card">
+            <span class="model-info-number">02</span>
+            <h3>Brighten in the browser</h3>
+            <p>The ONNX model runs with ONNX Runtime Web, so enhancement happens on your device.</p>
+          </article>
+          <article class="model-info-card">
+            <span class="model-info-number">03</span>
+            <h3>Review and export</h3>
+            <p>Compare the original and enhanced image, tune the intensity, then export a PNG.</p>
+          </article>
+        </div>
+        <p class="model-info-note"><strong>Image handling:</strong> Your photo stays in the browser during enhancement and is not uploaded to the Space.</p>
+      </section>
     </main>
 
     <footer class="footerline" id="about">
